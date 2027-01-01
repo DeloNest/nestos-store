@@ -2,6 +2,9 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "pinDigests": true,
+  "ignoreUnstable": true,
+  "respectLatest": true,
+  "baseBranches": ["testing"],
   "docker": {
     "enabled": true,
     "pinDigests": true
@@ -9,8 +12,36 @@
   "packageRules": [
     {
       "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "matchDatasources": ["docker"],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Sync app.yaml version and image digest together",
+      "fileMatch": ["apps/.*/app\\.yaml$"],
+      "matchStrings": [
+        "version: \"(?<currentValue>[^\"]+)\"[\\s\\S]*?image: \"(?<depName>[^@\"]+)@sha256:(?<currentDigest>[0-9a-f]{64})\""
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Track tagged image references in store Compose files",
+      "fileMatch": ["apps/.*/compose\\.yaml$"],
+      "matchStrings": [
+        "image: \"?(?<depName>[^\"\\s:]+):(?<currentValue>[^@\"\\s]+)@sha256:(?<currentDigest>[0-9a-f]{64})\"?"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
     }
   ]
 }

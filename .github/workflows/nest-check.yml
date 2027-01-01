@@ -1,0 +1,94 @@
+name: Nest Check
+
+on:
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'channels.json'
+      - 'tools/**'
+      - '.github/workflows/nest-check.yml'
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Single app id (empty = all apps)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nest-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nest-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install validator dependencies
+        run: python3 -m pip install --quiet 'PyYAML==6.0.2'
+
+      - name: Install Grype (pinned release + checksum)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/grype.tar.gz \
+            https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz
+          echo "eac3d7bfde660dcf286c32da3e470e1dd957fe5fe31bf4b32967587b35fb28fe  /tmp/grype.tar.gz" \
+            | sha256sum -c -
+          tar -xzf /tmp/grype.tar.gz -C /tmp
+          sudo install -m 0755 /tmp/grype /usr/local/bin/grype
+          grype version
+
+      - name: Validate store definitions
+        run: python3 tools/validate_store.py validate --allow-candidate
+
+      - name: Run nest-check for changed apps
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          INPUT_APP: ${{ inputs.app }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_APP:-}" ]; then
+            apps="${INPUT_APP}"
+          elif [ -n "${BASE_SHA:-}" ] && git fetch --no-tags origin "${BASE_SHA}" --depth=1 2>/dev/null; then
+            apps="$(git diff --name-only "${BASE_SHA}"...HEAD | awk -F/ '$1 == "apps" && NF >= 3 {print $2}' | sort -u | tr '\n' ' ')"
+          fi
+          MAIN_SHA=""
+          if git fetch --no-tags origin main --depth=1 2>/dev/null; then
+            MAIN_SHA="$(git rev-parse FETCH_HEAD)"
+          fi
+          if [ -z "${apps:-}" ]; then
+            apps="$(ls apps)"
+          fi
+          failed=0
+          for app in ${apps}; do
+            echo "::group::nest-check ${app}"
+            previous="/tmp/previous-${app}.yaml"
+            if [ -n "${MAIN_SHA}" ] && git cat-file -e "${MAIN_SHA}:apps/${app}/compose.yaml" 2>/dev/null; then
+              git show "${MAIN_SHA}:apps/${app}/compose.yaml" > "${previous}"
+              prev_args=(--previous-compose "${previous}")
+            else
+              prev_args=()
+            fi
+            if ! python3 tools/nest_check.py --allow-candidate --app "${app}" --stability-seconds 30 \
+              --require-grype --report "/tmp/nest-check-${app}.json" "${prev_args[@]}"; then
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "${failed}"
+
+      - name: Upload nest-check reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nest-check-reports
+          path: /tmp/nest-check-*.json
+          if-no-files-found: ignore
+          retention-days: 7

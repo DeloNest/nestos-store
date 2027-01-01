@@ -16,6 +16,13 @@ jobs:
       - name: Install validator dependency
         run: python3 -m pip install --quiet 'PyYAML==6.0.2'
       - name: Validate apps and channels
-        run: python3 tools/validate_store.py validate
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] && [ "${{ github.event.pull_request.base.ref }}" = "testing" ]; then
+            python3 tools/validate_store.py validate --allow-candidate
+          else
+            python3 tools/validate_store.py validate
+          fi
       - name: Test CasaOS adapter
         run: python3 -m unittest discover -s tools/import/casaos -p 'test_*.py' -v
+      - name: Test channel lifecycle
+        run: python3 -m unittest tools/test_channels.py -v

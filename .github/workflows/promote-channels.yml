@@ -1,0 +1,80 @@
+name: Publish Testing and Promote Candidates
+
+on:
+  push:
+    branches: [testing]
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+    inputs:
+      force_app:
+        description: App id to promote immediately (ignores the 3-day window)
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote-store-channels
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install validator dependencies
+        run: python3 -m pip install --quiet 'PyYAML==6.0.2'
+
+      - name: Fetch testing tree
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin testing
+          rm -rf ../testing-worktree
+          git worktree add --detach ../testing-worktree origin/testing
+
+      - name: Publish testing channel metadata
+        run: python3 tools/channels.py publish-testing --root . --testing-root ../testing-worktree
+
+      - name: Promote eligible candidates to stable
+        if: github.event_name != 'push'
+        env:
+          FORCE_APP: ${{ inputs.force_app }}
+        run: |
+          set -euo pipefail
+          args=(--root . --testing-root ../testing-worktree --min-age-days 3)
+          if [ -n "${FORCE_APP:-}" ]; then
+            args+=(--force-app "${FORCE_APP}")
+          fi
+          python3 tools/channels.py promote "${args[@]}"
+
+      - name: Validate stable store after channel update
+        run: python3 tools/validate_store.py validate
+
+      - name: Commit and push channel changes
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          data = json.load(open("channels.json", encoding="utf-8"))
+          for app, ch in data["apps"].items():
+              testing = ch.get("testing", [])
+              unverified = ch.get("unverified", [])
+              print(f"{app}: stable={ch.get('stable')} testing={len(testing)} unverified={len(unverified)}")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add channels.json apps
+          if git diff --cached --quiet; then
+            echo "No channel changes."
+            exit 0
+          fi
+          git commit -m "chore(store): update testing/stable channels"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+from store_policy import evaluate as evaluate_policy
+
 ROOT = Path(__file__).resolve().parent.parent
 DIGEST_RE = re.compile(r"^[^\s@]+@sha256:([0-9a-f]{64})$")
 VERSION_RE = re.compile(r"^[0-9]+(\.[0-9]+){1,3}([-.][A-Za-z0-9.-]+)?$")
@@ -31,6 +33,15 @@ def valid_digest(image: str) -> bool:
         return False
     hexpart = m.group(1)
     return not all(ch == hexpart[0] for ch in hexpart)
+
+
+def image_identity(image: str) -> tuple[str, str]:
+    """Return (repository-without-tag, digest) for `repo[:tag]@sha256:<hex>`."""
+    repo, digest = image.rsplit("@sha256:", 1)
+    last = repo.rsplit("/", 1)[-1]
+    if ":" in last:
+        repo = repo.rsplit(":", 1)[0]
+    return repo, digest
 
 
 def validate_app(app_dir: Path) -> dict:
@@ -128,8 +139,21 @@ def validate_app(app_dir: Path) -> dict:
             host_path = spec.split(":", 1)[0]
             if host_path not in declared_devices:
                 fail(f"{app_id}: compose device '{host_path}' is not declared in app.yaml devices")
-    if app["image"] not in images:
-        fail(f"{app_id}: app.yaml image must match an image in compose.yaml")
+    app_identity = image_identity(app["image"])
+    if app_identity not in {image_identity(image) for image in images}:
+        fail(f"{app_id}: app.yaml image (repository + digest) must match an image in compose.yaml")
+
+    policy = evaluate_policy(
+        compose,
+        app_id=app_id,
+        declared_devices=list(declared_devices),
+    )
+    if policy["decision"] == "denied":
+        summary = "; ".join(v["message"] for v in policy["violations"])
+        fail(f"{app_id}: compose rejected by store policy: {summary}")
+    for perm in policy["permissions"]:
+        if perm["kind"] in ("host_network", "user_directory_mount"):
+            fail(f"{app_id}: store apps must not request {perm['kind']}: {perm['detail']}")
 
     return {
         "id": app_id,
@@ -138,7 +162,7 @@ def validate_app(app_dir: Path) -> dict:
     }
 
 
-def load_store(root: Path) -> tuple[list[dict], dict]:
+def load_store(root: Path, allow_candidate: bool = False) -> tuple[list[dict], dict]:
     apps_root = root / "apps"
     if not apps_root.is_dir():
         fail("apps/ directory is missing")
@@ -160,15 +184,44 @@ def load_store(root: Path) -> tuple[list[dict], dict]:
         ch = channels["apps"][app_id]
         if not isinstance(ch, dict):
             fail(f"channels.{app_id}: must be an object")
-        if ch.get("stable") != item["app"]["version"]:
+        if not allow_candidate and ch.get("stable") != item["app"]["version"]:
             fail(f"channels.{app_id}: stable version must match app.yaml version")
         for key in ("testing", "unverified"):
             if not isinstance(ch.get(key), list):
                 fail(f"channels.{app_id}: {key} must be a list")
+            for entry in ch[key]:
+                if isinstance(entry, str):
+                    if not VERSION_RE.match(entry):
+                        fail(f"channels.{app_id}.{key}: invalid version '{entry}'")
+                elif isinstance(entry, dict):
+                    version = entry.get("version")
+                    if not isinstance(version, str) or not VERSION_RE.match(version):
+                        fail(f"channels.{app_id}.{key}: entry requires a valid 'version'")
+                    if key == "unverified" and not isinstance(entry.get("reason"), str):
+                        fail(f"channels.{app_id}.unverified: 'reason' is required")
+                    if "image" in entry and (
+                        not isinstance(entry["image"], str) or not valid_digest(entry["image"])
+                    ):
+                        fail(f"channels.{app_id}.{key}: 'image' must be a digest-pinned image")
+                    if "compose_yaml" in entry and not isinstance(entry["compose_yaml"], str):
+                        fail(f"channels.{app_id}.{key}: 'compose_yaml' must be a string")
+                    if "checked_at" in entry and not isinstance(entry["checked_at"], int):
+                        fail(f"channels.{app_id}.{key}: 'checked_at' must be an integer")
+                    for flag in ("security_fix", "promote_now"):
+                        if flag in entry and not isinstance(entry[flag], bool):
+                            fail(f"channels.{app_id}.{key}: '{flag}' must be boolean")
+                else:
+                    fail(f"channels.{app_id}.{key}: entries must be version strings or objects")
     return validated, channels
 
 
-def payload_from(validated: list[dict], serial: int, issued_at: int, expires_at: int) -> dict:
+def payload_from(
+    validated: list[dict],
+    channels: dict,
+    serial: int,
+    issued_at: int,
+    expires_at: int,
+) -> dict:
     apps = []
     for item in validated:
         app = item["app"]
@@ -202,6 +255,7 @@ def payload_from(validated: list[dict], serial: int, issued_at: int, expires_at:
         "issued_at": issued_at,
         "expires_at": expires_at,
         "apps": apps,
+        "channels": channels,
     }
 
 
@@ -209,7 +263,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=ROOT)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("validate")
+    validate_cmd = sub.add_parser("validate")
+    validate_cmd.add_argument("--allow-candidate", action="store_true")
     build = sub.add_parser("build-payload")
     build.add_argument("--serial", type=int, required=True)
     build.add_argument("--issued-at", type=int, required=True)
@@ -217,13 +272,15 @@ def main() -> int:
     build.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
-    validated, _channels = load_store(args.root)
+    validated, channels = load_store(
+        args.root, allow_candidate=getattr(args, "allow_candidate", False)
+    )
     if args.cmd == "validate":
         print(f"OK: {len(validated)} apps validated")
         return 0
     if args.serial <= 0 or args.expires_at <= args.issued_at:
         fail("serial must be > 0 and expires_at must be after issued_at")
-    payload = payload_from(validated, args.serial, args.issued_at, args.expires_at)
+    payload = payload_from(validated, channels, args.serial, args.issued_at, args.expires_at)
     data = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     args.output.write_bytes(data)
     print(f"Wrote payload serial={args.serial} apps={len(validated)} bytes={len(data)}")
