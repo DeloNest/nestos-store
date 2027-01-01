@@ -67,21 +67,26 @@ jobs:
           printf '%s\n' "$NESTOS_SIGNING_KEY" > "$KEY"
           chmod 600 "$KEY"
           openssl pkey -in "$KEY" -noout
-          python3 - "$WORK/ctx.json" <<'PY'
-          import base64, json, sys, time, urllib.error, urllib.request
+          PREVIOUS_INDEX="$WORK/previous-index.json"
+          if git fetch --depth=1 origin refs/heads/index:refs/remotes/origin/index 2>"$WORK/fetch.err"; then
+            git show refs/remotes/origin/index:index.json > "$PREVIOUS_INDEX"
+          elif grep -q "couldn't find remote ref" "$WORK/fetch.err"; then
+            rm -f "$PREVIOUS_INDEX"
+          else
+            cat "$WORK/fetch.err" >&2
+            exit 1
+          fi
+          python3 - "$WORK/ctx.json" "$PREVIOUS_INDEX" <<'PY'
+          import base64, json, os, sys, time
           now = int(time.time())
           previous = 0
-          url = "https://raw.githubusercontent.com/DeloNest/nestos-store/index/index.json"
-          try:
-              with urllib.request.urlopen(url, timeout=20) as resp:
-                  envelope = json.load(resp)
+          if os.path.exists(sys.argv[2]):
+              with open(sys.argv[2], encoding="utf-8") as fh:
+                  envelope = json.load(fh)
               payload = json.loads(base64.b64decode(envelope["payload"]))
               previous = int(payload["serial"])
               if previous <= 0:
                   raise ValueError("invalid previous serial")
-          except urllib.error.HTTPError as exc:
-              if exc.code != 404:
-                  raise
           with open(sys.argv[1], "w", encoding="utf-8") as fh:
               json.dump({"serial": previous + 1, "issued_at": now, "expires_at": now + 30 * 86400}, fh)
           PY
