@@ -1,0 +1,9 @@
+services:
+  ruwaq:
+    image: ghcr.io/delonest/ruwaq:0.8.2@sha256:05da184ed697bd6653ce15ce6195cb4407a115307fcad429e8b6cea1e1455d4a
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - "${APP_DATA}/data:/data"
+    shm_size: "512mb"

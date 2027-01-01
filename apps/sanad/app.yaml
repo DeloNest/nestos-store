@@ -1,0 +1,31 @@
+schema_version: 1
+id: sanad
+version: "5.1.0"
+name:
+  ar: "سند"
+  en: "Sanad"
+description:
+  ar: "مساعد شخصي ذكي ذاتي الاستضافة مع موافقة صريحة وتحكم كامل بالنماذج والبيانات."
+  en: "Self-hosted personal AI assistant with explicit approval and full model and data control."
+icon: icon.svg
+category: ai
+developer: "DeloNest"
+repo_url: "https://github.com/DeloNest/Sanad"
+source: "https://github.com/DeloNest/Sanad"
+license: "MIT"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 1024
+port: 8000
+healthcheck_path: "/readyz"
+featured: true
+provides:
+  - ai-assistant
+requires: []
+image: "ghcr.io/delonest/sanad-core@sha256:0bd307f989a58be47e82dae9f9b8dc9e902751ed6680c0dcacebaae2f7ffeeb6"
+devices: []
+highlights:
+  - "مساعد شخصي يعمل على جهازك."
+  - "دعم عدة مزودي نماذج مع موافقة على الإجراءات."
+  - "عميل ويب وجوال بنفس الحساب."

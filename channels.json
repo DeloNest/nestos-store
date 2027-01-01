@@ -10,6 +10,26 @@
       "stable": "12.4",
       "testing": [],
       "unverified": []
+    },
+    "immich": {
+      "stable": "4.0.1",
+      "testing": [],
+      "unverified": []
+    },
+    "vaultwarden": {
+      "stable": "1.38.0",
+      "testing": [],
+      "unverified": []
+    },
+    "sanad": {
+      "stable": "5.1.0",
+      "testing": [],
+      "unverified": []
+    },
+    "ruwaq": {
+      "stable": "0.8.2",
+      "testing": [],
+      "unverified": []
     }
   }
 }

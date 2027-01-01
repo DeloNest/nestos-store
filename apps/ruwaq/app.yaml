@@ -1,0 +1,32 @@
+schema_version: 1
+id: ruwaq
+version: "0.8.2"
+name:
+  ar: "رواق"
+  en: "Ruwaq"
+description:
+  ar: "مكتبة وسائط شخصية للبث والطلبات والأفلام والمسلسلات على جميع الأجهزة."
+  en: "Self-hosted personal media library, streaming and requests hub across all platforms."
+icon: icon.svg
+category: media
+developer: "DeloNest"
+repo_url: "https://github.com/DeloNest/Ruwaq"
+source: "https://github.com/DeloNest/Ruwaq"
+license: "MIT"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 512
+port: 3000
+healthcheck_path: "/"
+featured: true
+provides:
+  - media
+  - movies
+requires: []
+image: "ghcr.io/delonest/ruwaq@sha256:05da184ed697bd6653ce15ce6195cb4407a115307fcad429e8b6cea1e1455d4a"
+devices: []
+highlights:
+  - "مكتبة أفلام ومسلسلات مع بث مباشر."
+  - "تطبيقات للجوال والحاسوب."
+  - "واجهة عربية أصلية."

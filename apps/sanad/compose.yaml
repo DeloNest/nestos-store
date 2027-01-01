@@ -1,0 +1,20 @@
+services:
+  sanad:
+    image: ghcr.io/delonest/sanad-core:5.1.0@sha256:0bd307f989a58be47e82dae9f9b8dc9e902751ed6680c0dcacebaae2f7ffeeb6
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      APP_ENV: prod
+      DATABASE_URL: "sqlite+aiosqlite:////data/sanad.db"
+      ENC_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      PEPPER: "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+      EMBEDDED_WORKER: "true"
+      AUTO_INIT_DB: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - "${APP_DATA}/data:/data"
+      - "${APP_DATA}/exports:/exports"
