@@ -55,6 +55,26 @@
       "stable": "0.6.5",
       "testing": [],
       "unverified": []
+    },
+    "navidrome": {
+      "stable": "0.66.0",
+      "testing": [],
+      "unverified": []
+    },
+    "syncthing": {
+      "stable": "2.2.0",
+      "testing": [],
+      "unverified": []
+    },
+    "actual-budget": {
+      "stable": "27.1.0",
+      "testing": [],
+      "unverified": []
+    },
+    "nginx-proxy-manager": {
+      "stable": "2.17.1",
+      "testing": [],
+      "unverified": []
     }
   }
 }

@@ -1,0 +1,31 @@
+schema_version: 1
+id: actual-budget
+version: "27.1.0"
+name:
+  ar: "Actual Budget"
+  en: "Actual Budget"
+description:
+  ar: "تطبيق ميزانية شخصية سريع ومفتوح المصدر مع مزامنة بين أجهزتك."
+  en: "A fast, open-source personal budgeting app with sync across your devices."
+icon: icon.svg
+category: security
+developer: "Actual Budget"
+repo_url: "https://github.com/actualbudget/actual"
+source: "https://github.com/actualbudget/actual"
+license: "MIT"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 128
+port: 5006
+healthcheck_path: "/"
+featured: false
+provides:
+  - budgeting
+requires: []
+image: "actualbudget/actual-server@sha256:aba87f6e8ab3461654e1b634806fc46ff45358d39b27e00af8ba9a06c086ae89"
+devices: []
+highlights:
+  - "تحكم كامل ببياناتك المالية."
+  - "تصنيفات وميزانيات شهرية سهلة."
+  - "مزامنة آمنة بين الأجهزة."

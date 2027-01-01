@@ -1,0 +1,31 @@
+schema_version: 1
+id: syncthing
+version: "2.2.0"
+name:
+  ar: "Syncthing"
+  en: "Syncthing"
+description:
+  ar: "مزامنة ملفات مشفرة بين أجهزتك مباشرة دون خوادم وسيطة."
+  en: "Sync files securely between your devices directly, with no central server."
+icon: icon.svg
+category: infrastructure
+developer: "Syncthing"
+repo_url: "https://github.com/syncthing/syncthing"
+source: "https://github.com/syncthing/syncthing"
+license: "MPL-2.0"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 128
+port: 8384
+healthcheck_path: "/"
+featured: false
+provides:
+  - file-sync
+requires: []
+image: "syncthing/syncthing@sha256:49a99e4b6c1304ecd7b726a0fc04c6481a51aa47b5b1cecfb7b595f2ef4f9078"
+devices: []
+highlights:
+  - "نقل مباشر ومشفر بين الأجهزة."
+  - "يعمل على الجوال والحاسوب والرئيسي."
+  - "إصدارات تلقائية للملفات المحذوفة."

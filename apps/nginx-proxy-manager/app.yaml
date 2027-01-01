@@ -1,0 +1,31 @@
+schema_version: 1
+id: nginx-proxy-manager
+version: "2.17.1"
+name:
+  ar: "Nginx Proxy Manager"
+  en: "Nginx Proxy Manager"
+description:
+  ar: "إدارة نطاقاتك وشهادات SSL وتوجيه الخدمات بواجهة بسيطة."
+  en: "Manage domains, SSL certificates and proxy hosts through a simple UI."
+icon: icon.svg
+category: infrastructure
+developer: "Nginx Proxy Manager"
+repo_url: "https://github.com/NginxProxyManager/nginx-proxy-manager"
+source: "https://github.com/NginxProxyManager/nginx-proxy-manager"
+license: "MIT"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 256
+port: 81
+healthcheck_path: "/"
+featured: false
+provides:
+  - reverse-proxy
+requires: []
+image: "jc21/nginx-proxy-manager@sha256:d2af7b6fd844a03d20a4db93d0ec78391d66a87d71682ea84865bbb2493ad7de"
+devices: []
+highlights:
+  - "توجيه الخدمات الداخلية بأسماء نطاق سهلة."
+  - "شهادات Let's Encrypt تلقائية."
+  - "واجهة ويب لإدارة كل الإعدادات."

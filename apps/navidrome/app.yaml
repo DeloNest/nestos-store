@@ -1,0 +1,31 @@
+schema_version: 1
+id: navidrome
+version: "0.66.0"
+name:
+  ar: "Navidrome"
+  en: "Navidrome"
+description:
+  ar: "خادم موسيقى خفيف وحديث يبث مكتبتك الصوتية إلى المتصفح والجوال."
+  en: "A lightweight music server that streams your collection to the web and mobile."
+icon: icon.svg
+category: media
+developer: "Navidrome"
+repo_url: "https://github.com/navidrome/navidrome"
+source: "https://github.com/navidrome/navidrome"
+license: "GPL-3.0"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 256
+port: 4533
+healthcheck_path: "/ping"
+featured: true
+provides:
+  - music
+requires: []
+image: "deluan/navidrome@sha256:3df0fca81d2b81d3ccff31ab654dff091f87925aaf88ff1724fc4a6baed2e04f"
+devices: []
+highlights:
+  - "واجهة حديثة وسريعة بالعربية."
+  - "بث للمتصفح وتطبيقات الجوال المتوافقة."
+  - "فهرس تلقائي لمكتبتك الصوتية."
