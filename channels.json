@@ -30,6 +30,31 @@
       "stable": "0.8.2",
       "testing": [],
       "unverified": []
+    },
+    "homepage": {
+      "stable": "2.11.0",
+      "testing": [],
+      "unverified": []
+    },
+    "it-tools": {
+      "stable": "2024.10.22-7ca5933",
+      "testing": [],
+      "unverified": []
+    },
+    "linkding": {
+      "stable": "1.47.0",
+      "testing": [],
+      "unverified": []
+    },
+    "ollama": {
+      "stable": "0.40.26",
+      "testing": [],
+      "unverified": []
+    },
+    "open-webui": {
+      "stable": "0.6.5",
+      "testing": [],
+      "unverified": []
     }
   }
 }

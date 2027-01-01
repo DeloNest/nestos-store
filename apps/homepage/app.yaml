@@ -1,0 +1,31 @@
+schema_version: 1
+id: homepage
+version: "2.11.0"
+name:
+  ar: "Homepage"
+  en: "Homepage"
+description:
+  ar: "لوحة بداية أنيقة تجمع روابط تطبيقاتك وخدماتك في صفحة واحدة."
+  en: "A modern start page that brings your apps and services together in one place."
+icon: icon.svg
+category: infrastructure
+developer: "Homepage"
+repo_url: "https://github.com/gethomepage/homepage"
+source: "https://github.com/gethomepage/homepage"
+license: "GPL-3.0"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 256
+port: 3000
+healthcheck_path: "/"
+featured: true
+provides:
+  - dashboard
+requires: []
+image: "gethomepage/homepage@sha256:4a82cc6e2cd63d709039a9ea8827274751a1bb04575ef354b8f7295c1d5403b3"
+devices: []
+highlights:
+  - "روابط سريعة لكل تطبيقاتك المنزلية."
+  - "إعداد بسيط عبر ملفات YAML."
+  - "خفيف وسريع على أي جهاز منزلي."

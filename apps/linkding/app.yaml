@@ -1,0 +1,31 @@
+schema_version: 1
+id: linkding
+version: "1.47.0"
+name:
+  ar: "Linkding"
+  en: "Linkding"
+description:
+  ar: "مدير إشارات مرجعية خفيف يجمع روابطك المفضلة في مكان واحد."
+  en: "A lightweight bookmark manager that keeps your favorite links in one place."
+icon: icon.svg
+category: security
+developer: "sissbruecker"
+repo_url: "https://github.com/sissbruecker/linkding"
+source: "https://github.com/sissbruecker/linkding"
+license: "MIT"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 128
+port: 9090
+healthcheck_path: "/health"
+featured: false
+provides:
+  - bookmarks
+requires: []
+image: "sissbruecker/linkding@sha256:e35cb50e0581178f245125ffaa909c565416c94c9f22ace305a7d234a4345522"
+devices: []
+highlights:
+  - "حفظ الروابط مع وسوم وبحث سريع."
+  - "حفظ تلقائي لنسخ من الصفحات."
+  - "إضافة رسمية للمتصفح."

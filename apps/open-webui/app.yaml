@@ -1,0 +1,31 @@
+schema_version: 1
+id: open-webui
+version: "0.6.5"
+name:
+  ar: "Open WebUI"
+  en: "Open WebUI"
+description:
+  ar: "واجهة دردشة عربية سهلة لنماذج الذكاء الاصطناعي المحلية مع إدارة مستخدمين وصلاحيات."
+  en: "A friendly chat interface for local AI models with users, roles and history."
+icon: icon.svg
+category: ai
+developer: "Open WebUI"
+repo_url: "https://github.com/open-webui/open-webui"
+source: "https://github.com/open-webui/open-webui"
+license: "BSD-3-Clause"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 2048
+port: 8080
+healthcheck_path: "/health"
+featured: false
+provides:
+  - ai-chat
+requires: []
+image: "ghcr.io/open-webui/open-webui@sha256:fe7a6870ec6b2fd540c0f2007e6aa812dc4bf04a2d0a305bb344eeb10de0a7b7"
+devices: []
+highlights:
+  - "واجهة دردشة تشبه التطبيقات الشهيرة."
+  - "دعم عدة نماذج ومحادثات محفوظة."
+  - "تعمل مع Ollama وغيرها من المزودين."

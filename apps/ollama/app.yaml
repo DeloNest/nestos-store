@@ -1,0 +1,32 @@
+schema_version: 1
+id: ollama
+version: "0.40.26"
+name:
+  ar: "Ollama"
+  en: "Ollama"
+description:
+  ar: "شغّل نماذج الذكاء الاصطناعي المفتوحة على جهازك دون إرسال بياناتك للخارج."
+  en: "Run open AI models on your own machine without sending your data anywhere."
+icon: icon.svg
+category: ai
+developer: "Ollama"
+repo_url: "https://github.com/ollama/ollama"
+source: "https://github.com/ollama/ollama"
+license: "MIT"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 2048
+port: 11434
+healthcheck_path: "/"
+featured: true
+provides:
+  - llm
+  - ai-models
+requires: []
+image: "ollama/ollama@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5"
+devices: []
+highlights:
+  - "تشغيل نماذج مثل Llama وQwen وGemma محلياً."
+  - "واجهة برمجية بسيطة متوافقة مع OpenAI."
+  - "يعمل مع تطبيقات مثل Open WebUI."

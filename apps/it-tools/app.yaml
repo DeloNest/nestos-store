@@ -1,0 +1,31 @@
+schema_version: 1
+id: it-tools
+version: "2024.10.22-7ca5933"
+name:
+  ar: "IT-Tools"
+  en: "IT-Tools"
+description:
+  ar: "مجموعة أدوات مفيدة للمطورين وتقنية المعلومات تعمل بالكامل على جهازك."
+  en: "A handy collection of developer and IT tools that run fully on your device."
+icon: icon.svg
+category: security
+developer: "Corentin Thomasset"
+repo_url: "https://github.com/CorentinTh/it-tools"
+source: "https://github.com/CorentinTh/it-tools"
+license: "GPL-3.0"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 64
+port: 8080
+healthcheck_path: "/"
+featured: false
+provides:
+  - utilities
+requires: []
+image: "corentinth/it-tools@sha256:8b8128748339583ca951af03dfe02a9a4d7363f61a216226fc28030731a5a61f"
+devices: []
+highlights:
+  - "أكثر من 70 أداة للمطورين في مكان واحد."
+  - "تحويلات ونصوص وتشفير وقياس الوقت."
+  - "يعمل دون اتصال ولا يرسل بياناتك لأي جهة."
