@@ -1,0 +1,32 @@
+schema_version: 1
+id: uptime-kuma
+version: "2.5.14"
+name:
+  ar: "Uptime Kuma"
+  en: "Uptime Kuma"
+description:
+  ar: "مراقبة حالة خدماتك ومواقعك مع تنبيهات فورية عند أي توقف."
+  en: "Monitor the uptime of your services and websites with instant alerts."
+icon: icon.svg
+category: security
+developer: "Louis Lam"
+repo_url: "https://github.com/louislam/uptime-kuma"
+source: "https://github.com/louislam/uptime-kuma"
+license: "MIT"
+architectures:
+  - amd64
+  - arm64
+  - armv7
+min_ram_mb: 256
+port: 3001
+healthcheck_path: "/"
+featured: false
+provides:
+  - monitoring
+requires: []
+image: "louislam/uptime-kuma@sha256:fd09f16a2ba7e7f46e41938c3bdd3c9be29838b5123f9c5699658316d6a96e8a"
+devices: []
+highlights:
+  - "متابعة HTTP وTCP وPing وشهادات SSL."
+  - "صفحات حالة جميلة ورسوم بيانية لوقت الاستجابة."
+  - "يدعم أكثر من 90 قناة إشعارات فورية."

@@ -1,0 +1,139 @@
+name: Sign and Publish Store Index
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/**'
+      - 'channels.json'
+      - 'tools/**'
+      - '.github/workflows/sign-index.yml'
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sign-store-index
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install validator dependency
+        run: python3 -m pip install --quiet 'PyYAML==6.0.2'
+      - name: Validate apps and channels
+        run: python3 tools/validate_store.py validate
+      - name: Test CasaOS adapter
+        run: python3 -m unittest discover -s tools/import/casaos -p 'test_*.py' -v
+  sign:
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: signing
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install validator dependency
+        run: python3 -m pip install --quiet 'PyYAML==6.0.2'
+      - name: Build and sign index payload
+        env:
+          NESTOS_SIGNING_KEY: ${{ secrets.NESTOS_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NESTOS_SIGNING_KEY:-}" ]; then
+            echo "NESTOS_SIGNING_KEY secret is not configured" >&2
+            exit 1
+          fi
+          WORK="$(mktemp -d)"
+          KEY=""
+          cleanup() {
+            if [ -n "${KEY}" ] && [ -f "${KEY}" ]; then
+              shred -u "${KEY}" 2>/dev/null || rm -f "${KEY}"
+            fi
+            rm -rf "${WORK}"
+          }
+          trap cleanup EXIT
+          KEY="$WORK/signing.key"
+          umask 077
+          printf '%s\n' "$NESTOS_SIGNING_KEY" > "$KEY"
+          chmod 600 "$KEY"
+          openssl pkey -in "$KEY" -noout
+          python3 - "$WORK/ctx.json" <<'PY'
+          import base64, json, sys, time, urllib.error, urllib.request
+          now = int(time.time())
+          previous = 0
+          url = "https://raw.githubusercontent.com/DeloNest/nestos-store/index/index.json"
+          try:
+              with urllib.request.urlopen(url, timeout=20) as resp:
+                  envelope = json.load(resp)
+              payload = json.loads(base64.b64decode(envelope["payload"]))
+              previous = int(payload["serial"])
+              if previous <= 0:
+                  raise ValueError("invalid previous serial")
+          except urllib.error.HTTPError as exc:
+              if exc.code != 404:
+                  raise
+          with open(sys.argv[1], "w", encoding="utf-8") as fh:
+              json.dump({"serial": previous + 1, "issued_at": now, "expires_at": now + 30 * 86400}, fh)
+          PY
+          SERIAL="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["serial"])' "$WORK/ctx.json")"
+          ISSUED="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["issued_at"])' "$WORK/ctx.json")"
+          EXPIRES="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["expires_at"])' "$WORK/ctx.json")"
+          python3 tools/validate_store.py build-payload --serial "$SERIAL" --issued-at "$ISSUED" --expires-at "$EXPIRES" --output "$WORK/payload.json"
+          openssl pkeyutl -sign -inkey "$KEY" -rawin -in "$WORK/payload.json" -out "$WORK/signature.bin"
+          python3 - "$WORK/payload.json" "$WORK/signature.bin" index.json <<'PY'
+          import base64, json, sys
+          payload = open(sys.argv[1], "rb").read()
+          sig = open(sys.argv[2], "rb").read()
+          envelope = {
+              "schema_version": 1,
+              "payload": base64.b64encode(payload).decode("ascii"),
+              "signature": base64.b64encode(sig).decode("ascii"),
+          }
+          with open(sys.argv[3], "w", encoding="utf-8") as fh:
+              json.dump(envelope, fh, ensure_ascii=False, indent=2)
+              fh.write("\n")
+          PY
+      - name: Upload signed index
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-index
+          path: index.json
+          retention-days: 1
+  publish:
+    needs: sign
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download signed index
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-index
+      - name: Publish to index branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -s index.json
+          mkdir publish
+          cp index.json publish/index.json
+          cd publish
+          git init -q
+          git checkout -q -b index
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          git commit -q -m "chore: publish signed index"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -q --force origin HEAD:refs/heads/index

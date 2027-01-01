@@ -1,0 +1,33 @@
+schema_version: 1
+id: jellyfin
+version: "12.4"
+name:
+  ar: "Jellyfin"
+  en: "Jellyfin"
+description:
+  ar: "سيرفر بث شخصي مفتوح المصدر للأفلام والمسلسلات والموسيقى."
+  en: "Open-source personal media server for movies, shows, and music."
+icon: icon.svg
+category: media
+developer: "Jellyfin"
+repo_url: "https://github.com/jellyfin/jellyfin"
+source: "https://github.com/jellyfin/jellyfin"
+license: "GPL-2.0-or-later"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 1024
+port: 8096
+healthcheck_path: "/health"
+featured: false
+provides:
+  - media
+requires: []
+image: "jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771"
+devices:
+  - path: "/dev/dri"
+    optional: true
+highlights:
+  - "مجاني ومفتوح المصدر بالكامل بدون اشتراكات."
+  - "تطبيقات للتلفاز الذكي والجوال والويب."
+  - "تنظيم تلقائي للأغلفة والترجمات والمكتبات."

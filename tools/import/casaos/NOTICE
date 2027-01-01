@@ -1,0 +1,16 @@
+NestOS CasaOS import adapter — attribution notice
+
+The CasaOS AppStore application format is developed by IceWhale Technology Co., Ltd.
+(https://github.com/IceWhaleTech/CasaOS-AppStore) and is distributed under the
+Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+This directory contains an independent compatibility adapter written for NestOS
+that reads CasaOS-format application directories and converts them into NestOS
+store definitions (app.yaml + compose.yaml). It does not include or redistribute
+CasaOS source code. CasaOS application definitions imported with this adapter
+remain subject to their respective source licenses and attribution requirements,
+which are preserved in each generated app.yaml's `source` and `license` fields.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this adapter except in compliance with the License. You may obtain a copy of the
+License at http://www.apache.org/licenses/LICENSE-2.0

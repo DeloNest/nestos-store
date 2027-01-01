@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "apps": {
+    "uptime-kuma": {
+      "stable": "2.5.14",
+      "testing": [],
+      "unverified": []
+    },
+    "jellyfin": {
+      "stable": "12.4",
+      "testing": [],
+      "unverified": []
+    }
+  }
+}
