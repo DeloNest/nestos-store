@@ -1,0 +1,31 @@
+schema_version: 1
+id: mealie
+version: "3.0.0"
+name:
+  ar: "Mealie"
+  en: "Mealie"
+description:
+  ar: "دفتر وصفات عائلي مع استيراد الوصفات من الروابط وقائمة تسوق مشتركة."
+  en: "A family recipe book with recipe import from links and a shared shopping list."
+icon: icon.svg
+category: media
+developer: "Mealie"
+repo_url: "https://github.com/mealie-recipes/mealie"
+source: "https://github.com/mealie-recipes/mealie"
+license: "MIT"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 512
+port: 9925
+healthcheck_path: "/"
+featured: false
+provides:
+  - recipes
+requires: []
+image: "ghcr.io/mealie-recipes/mealie@sha256:6d6efd40f9758142202362195dabdf7eb9a9761a32bf8931289b2d89d2ec98b3"
+devices: []
+highlights:
+  - "استيراد الوصفات من المواقع بسهولة."
+  - "قوائم تسوق وخطط وجبات أسبوعية."
+  - "واجهة عربية سهلة للعائلة."

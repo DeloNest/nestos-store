@@ -1,0 +1,11 @@
+services:
+  vikunja:
+    image: vikunja/vikunja:2.9.1@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a
+    restart: unless-stopped
+    ports:
+      - "3456:3456"
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: "http://localhost:3456"
+      VIKUNJA_DATABASE_PATH: "/app/vikunja/files/vikunja.db"
+    volumes:
+      - "${APP_DATA}/files:/app/vikunja/files"

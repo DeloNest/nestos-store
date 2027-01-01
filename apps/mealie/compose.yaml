@@ -1,0 +1,8 @@
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:v3.0.0@sha256:6d6efd40f9758142202362195dabdf7eb9a9761a32bf8931289b2d89d2ec98b3
+    restart: unless-stopped
+    ports:
+      - "9925:9000"
+    volumes:
+      - "${APP_DATA}/data:/app/data"

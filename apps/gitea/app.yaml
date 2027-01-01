@@ -1,0 +1,31 @@
+schema_version: 1
+id: gitea
+version: "29.0.0"
+name:
+  ar: "Gitea"
+  en: "Gitea"
+description:
+  ar: "استضافة مستودعات Git خفيفة على جهازك مع واجهة ويب وإدارة للمستخدمين."
+  en: "A lightweight self-hosted Git service with a web UI and user management."
+icon: icon.svg
+category: infrastructure
+developer: "Gitea"
+repo_url: "https://github.com/go-gitea/gitea"
+source: "https://github.com/go-gitea/gitea"
+license: "MIT"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 512
+port: 3000
+healthcheck_path: "/"
+featured: false
+provides:
+  - git
+requires: []
+image: "gitea/gitea@sha256:33bc0c980fc8e4b4760f14b4c0beeed6c0539127f8c14d7b1a474091b54b2605"
+devices: []
+highlights:
+  - "مستودعات Git خاصة وعامة."
+  - "مشكلات وطلبات دمج وويكي."
+  - "خفيف ويمكن تشغيله على جهاز منزلي."

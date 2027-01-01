@@ -1,0 +1,31 @@
+schema_version: 1
+id: vikunja
+version: "2.9.1"
+name:
+  ar: "Vikunja"
+  en: "Vikunja"
+description:
+  ar: "مدير مهام وقوائم عمل مفتوح المصدر يعمل على جهازك مع تطبيقات للجوال."
+  en: "An open-source todo and task manager that runs on your device with mobile apps."
+icon: icon.svg
+category: security
+developer: "Vikunja"
+repo_url: "https://github.com/go-vikunja/vikunja"
+source: "https://github.com/go-vikunja/vikunja"
+license: "AGPL-3.0"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 128
+port: 3456
+healthcheck_path: "/"
+featured: false
+provides:
+  - tasks
+requires: []
+image: "vikunja/vikunja@sha256:16a1048ae97df4a591b5f58e7481445c96a1fbc66bf63c0d76533259612f200a"
+devices: []
+highlights:
+  - "قوائم ومشاريع ووسوم وتواريخ استحقاق."
+  - "مشاركة المهام مع العائلة والفريق."
+  - "تطبيقات رسمية للجوال."

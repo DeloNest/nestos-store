@@ -1,0 +1,8 @@
+services:
+  gitea:
+    image: gitea/gitea:29.0.0@sha256:33bc0c980fc8e4b4760f14b4c0beeed6c0539127f8c14d7b1a474091b54b2605
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - "${APP_DATA}/data:/data"
