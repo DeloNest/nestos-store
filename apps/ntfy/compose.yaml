@@ -1,0 +1,9 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.41.0@sha256:08ef0c00ff7d0d6b2bbd706944fdd3e0da30f317905426ffbc76c3d73d33cb90
+    restart: unless-stopped
+    command: ["serve"]
+    ports:
+      - "80:80"
+    volumes:
+      - "${APP_DATA}/cache:/var/cache/ntfy"

@@ -1,0 +1,31 @@
+schema_version: 1
+id: changedetection
+version: "0.71.5"
+name:
+  ar: "Changedetection.io"
+  en: "Changedetection.io"
+description:
+  ar: "راقب صفحات الويب وتابع تغيّر الأسعار والأخبار وأرسل تنبيهاً عند أي تعديل."
+  en: "Watch web pages for price changes, news or edits and get alerts when something changes."
+icon: icon.svg
+category: security
+developer: "dgtlmoon"
+repo_url: "https://github.com/dgtlmoon/changedetection.io"
+source: "https://github.com/dgtlmoon/changedetection.io"
+license: "Apache-2.0"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 256
+port: 5000
+healthcheck_path: "/"
+featured: false
+provides:
+  - web-monitoring
+requires: []
+image: "dgtlmoon/changedetection.io@sha256:ec6510a6f983c9e472f88ab063c2b74b50d498b39ca57d0a1dd9c6051222b9be"
+devices: []
+highlights:
+  - "مراقبة الأسعار وتوفر المنتجات."
+  - "تنبيهات عبر ntfy والبريد وWebhook."
+  - "تحديد أجزاء الصفحة المطلوب مراقبتها."

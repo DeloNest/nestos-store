@@ -90,6 +90,16 @@
       "stable": "3.0.0",
       "testing": [],
       "unverified": []
+    },
+    "ntfy": {
+      "stable": "2.41.0",
+      "testing": [],
+      "unverified": []
+    },
+    "changedetection": {
+      "stable": "0.71.5",
+      "testing": [],
+      "unverified": []
     }
   }
 }

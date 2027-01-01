@@ -1,0 +1,31 @@
+schema_version: 1
+id: ntfy
+version: "2.41.0"
+name:
+  ar: "ntfy"
+  en: "ntfy"
+description:
+  ar: "أرسل إشعارات فورية إلى هاتفك ومتصفحك عبر روابط بسيطة أو سكربتات."
+  en: "Send instant push notifications to your phone and browser with simple URLs or scripts."
+icon: icon.svg
+category: infrastructure
+developer: "ntfy"
+repo_url: "https://github.com/binwiederhier/ntfy"
+source: "https://github.com/binwiederhier/ntfy"
+license: "Apache-2.0"
+architectures:
+  - amd64
+  - arm64
+min_ram_mb: 64
+port: 80
+healthcheck_path: "/v1/health"
+featured: false
+provides:
+  - notifications
+requires: []
+image: "binwiederhier/ntfy@sha256:08ef0c00ff7d0d6b2bbd706944fdd3e0da30f317905426ffbc76c3d73d33cb90"
+devices: []
+highlights:
+  - "إشعارات فورية بتطبيق رسمي للجوال."
+  - "إرسال بسطر أوامر واحد أو Webhook."
+  - "خفيف جداً ويعمل دون حساب."
